@@ -3,6 +3,10 @@
 Solutions in Rust, one Cargo project per day. Each day has its own README with the problem, approach,
 complexity and answers.
 
+| Day | Puzzle | Approach |
+|---|---|---|
+| [01](day01/README.md) | Dusty Shed | Frequency count, top 3 by count |
+
 ## Running
 
 Puzzle inputs are not committed. Put yours at `dayNN/input.txt`, then:
