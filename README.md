@@ -5,7 +5,7 @@ complexity and answers.
 
 | Day | Puzzle | Approach |
 |---|---|---|
-| [01](day01/README.md) | Dusty Shed | Frequency count, top 3 by count |
+| [01](day01/README.md) | Dusty Shed | Frequency count, top-3 / bottom-3 by count |
 
 ## Running
 

@@ -26,12 +26,27 @@ fn part1(ranked: &[(u64, usize)]) -> u64 {
     product_of_ids(&ranked[..K])
 }
 
+/// Product of the K least common IDs.
+fn part2(ranked: &[(u64, usize)]) -> u64 {
+    product_of_ids(&ranked[ranked.len() - K..])
+}
+
 /// A pick is ambiguous when its boundary count is shared by the next ID outside it.
 fn warn_on_ties(ranked: &[(u64, usize)]) {
-    if ranked.len() > K && ranked[K - 1].1 == ranked[K].1 {
+    let n = ranked.len();
+    if n <= K {
+        return;
+    }
+    if ranked[K - 1].1 == ranked[K].1 {
         eprintln!(
             "warning: part 1 is ambiguous (tie at count {})",
             ranked[K].1
+        );
+    }
+    if ranked[n - K].1 == ranked[n - K - 1].1 {
+        eprintln!(
+            "warning: part 2 is ambiguous (tie at count {})",
+            ranked[n - K].1
         );
     }
 }
@@ -47,6 +62,7 @@ fn main() {
     warn_on_ties(&ranked);
 
     println!("Part 1: {}", part1(&ranked));
+    println!("Part 2: {}", part2(&ranked));
 }
 
 #[cfg(test)]
@@ -59,5 +75,10 @@ mod tests {
     #[test]
     fn part1_example() {
         assert_eq!(part1(&rank(EXAMPLE)), 186_276);
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(&rank(EXAMPLE)), 193_050);
     }
 }
