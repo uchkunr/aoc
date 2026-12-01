@@ -1,0 +1,15 @@
+# Cargo build output (one per day)
+target/
+
+# Puzzle inputs are personal; keep them out of the repo
+input.txt
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json
