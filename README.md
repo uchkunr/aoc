@@ -7,6 +7,7 @@ complexity and answers.
 |---|---|---|
 | [01](day01/README.md) | Dusty Shed | Frequency count, top-3 / bottom-3 by count |
 | [02](day02/README.md) | Fulminating Farmland | Modular distance on a color cycle; greedy longest move |
+| [03](day03/README.md) | Foggy Forest | Brute force over top-left corner and side length |
 
 ## Running
 
