@@ -20,24 +20,55 @@ fn parse(input: &str) -> Grid {
         .collect()
 }
 
-/// Number of axis-aligned squares whose four corners are all trees.
+fn is_tree(grid: &Grid, x: i64, y: i64) -> bool {
+    let (Ok(x), Ok(y)) = (usize::try_from(x), usize::try_from(y)) else {
+        return false;
+    };
+    grid.get(y).and_then(|row| row.get(x)) == Some(&true)
+}
+
+/// Number of squares whose four corners are all trees.
 ///
-/// Every square is counted once, from its top-left corner, so it is
-/// `O(rows * cols * side)`: under 3M checks for a 141×141 map.
-fn part1(grid: &Grid) -> usize {
-    let is_tree = |r: usize, c: usize| grid.get(r).and_then(|row| row.get(c)) == Some(&true);
+/// A square is identified by a corner `p` and the edge vector `(dx, dy)` leading to the next
+/// corner. Of a square's four edge vectors (each a 90° rotation of the previous), exactly one has
+/// `dx > 0 && dy >= 0`, so restricting to that quadrant counts every square exactly once.
+/// Axis-aligned squares are the ones with `dy == 0`.
+///
+/// Runs over ordered pairs of trees: `O(T²)`, about 2.9M pairs for this input.
+fn count_squares(grid: &Grid, allow_rotation: bool) -> usize {
+    let trees: Vec<(i64, i64)> = grid
+        .iter()
+        .enumerate()
+        .flat_map(|(y, row)| {
+            row.iter()
+                .enumerate()
+                .filter(|&(_, &tree)| tree)
+                .map(move |(x, _)| (x as i64, y as i64))
+        })
+        .collect();
+
     let mut count = 0;
-    for (r, row) in grid.iter().enumerate() {
-        for (c, _) in row.iter().enumerate().filter(|&(_, &tree)| tree) {
-            count += (1..)
-                .take_while(|&side| r + side < grid.len() && c + side < row.len())
-                .filter(|&side| {
-                    is_tree(r, c + side) && is_tree(r + side, c) && is_tree(r + side, c + side)
-                })
-                .count();
+    for &(px, py) in &trees {
+        for &(qx, qy) in &trees {
+            let (dx, dy) = (qx - px, qy - py);
+            if dx <= 0 || dy < 0 || (!allow_rotation && dy != 0) {
+                continue;
+            }
+            // Rotating (dx, dy) by 90° gives (-dy, dx); add it to both ends of the edge.
+            if is_tree(grid, qx - dy, qy + dx) && is_tree(grid, px - dy, py + dx) {
+                count += 1;
+            }
         }
     }
     count
+}
+
+fn part1(grid: &Grid) -> usize {
+    count_squares(grid, false)
+}
+
+fn part2(grid: &Grid) -> usize {
+    count_squares(grid, true)
 }
 
 fn main() {
@@ -48,6 +79,7 @@ fn main() {
     let grid = parse(&input);
 
     println!("Part 1: {}", part1(&grid));
+    println!("Part 2: {}", part2(&grid));
 }
 
 #[cfg(test)]
@@ -56,6 +88,10 @@ mod tests {
 
     fn axis_aligned(rows: &[&str]) -> usize {
         part1(&parse(&rows.join("\n")))
+    }
+
+    fn any_rotation(rows: &[&str]) -> usize {
+        part2(&parse(&rows.join("\n")))
     }
 
     #[test]
@@ -104,5 +140,52 @@ mod tests {
             5
         );
         assert_eq!(axis_aligned(&["#####"; 5]), 30);
+    }
+
+    #[test]
+    fn part2_one_square() {
+        assert_eq!(
+            any_rotation(&["#...#", ".....", ".....", ".....", "#...#"]),
+            1
+        );
+        assert_eq!(
+            any_rotation(&[".#...", "....#", ".....", "#....", "...#."]),
+            1
+        );
+        assert_eq!(
+            any_rotation(&["..#..", ".....", "#...#", ".....", "..#.."]),
+            1
+        );
+        assert_eq!(
+            any_rotation(&[
+                "....#..", ".......", "#......", ".......", "......#", ".......", "..#...."
+            ]),
+            1
+        );
+    }
+
+    #[test]
+    fn part2_six_squares() {
+        assert_eq!(
+            any_rotation(&[
+                "#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"
+            ]),
+            6
+        );
+        assert_eq!(
+            any_rotation(&[
+                "..#....", "....#..", ".#....#", "...#...", "#....#.", "..#....", "....#.."
+            ]),
+            6
+        );
+    }
+
+    #[test]
+    fn part2_many_squares() {
+        assert_eq!(
+            any_rotation(&["#.###", ".##.#", "##.##", ".#.#.", ".##.#"]),
+            5
+        );
+        assert_eq!(any_rotation(&["#######"; 7]), 196);
     }
 }
