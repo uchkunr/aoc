@@ -46,6 +46,11 @@ fn part1(barcodes: &[&[u8]]) -> usize {
     barcodes.iter().map(|b| min_instructions(b)).sum()
 }
 
+/// The lines are really one barcode split by stray newlines.
+fn part2(barcodes: &[&[u8]]) -> usize {
+    min_instructions(&barcodes.concat())
+}
+
 fn main() {
     let path = env::args()
         .nth(1)
@@ -54,6 +59,7 @@ fn main() {
     let barcodes = parse(&input);
 
     println!("Part 1: {}", part1(&barcodes));
+    println!("Part 2: {}", part2(&barcodes));
 }
 
 #[cfg(test)]
@@ -78,5 +84,11 @@ mod tests {
     #[test]
     fn part1_example() {
         assert_eq!(part1(&parse(EXAMPLE)), 16);
+    }
+
+    #[test]
+    fn part2_example() {
+        let document = "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r\n";
+        assert_eq!(part2(&parse(document)), 16);
     }
 }
