@@ -9,6 +9,7 @@ complexity and answers.
 | [02](day02/README.md) | Fulminating Farmland | Modular distance on a color cycle; greedy longest move |
 | [03](day03/README.md) | Foggy Forest | Tree pairs as square edges, rotated by 90° |
 | [04](day04/README.md) | Perilous Pier | Smallest period consistent with known colors |
+| [05](day05/README.md) | Rhythmic Factory | BFS over screen values reachable in k presses |
 
 ## Running
 
